@@ -642,10 +642,18 @@ spawnEventFrame:SetScript("OnEvent", function(self, event, message, author)
   if not spawnSystem.isWaiting then return end
   
   -- Parse the lookup response
-  -- Expected format: something like "Available bots: 5, 12, 18" or similar
+  -- Expected format:
+  -- Looking for bots of class X...
+  -- 70001 - [Name] Race
+  -- 70002 - [Name] Race
+  -- ...
+  -- Extract only the numeric IDs at the start of each line
   local ids = {}
-  for id in message:gmatch("%d+") do
-    table.insert(ids, tonumber(id))
+  for line in message:gmatch("[^\n]+") do
+    local id = line:match("^%d+")
+    if id then
+      table.insert(ids, tonumber(id))
+    end
   end
   
   if #ids > 0 then
