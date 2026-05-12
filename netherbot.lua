@@ -698,8 +698,8 @@ function spawnSystem:startLookup(classId)
     self:cleanup()
   end)
   
-  -- Send the lookup command
-  SendChatMessage(".npcbot lookup " .. classId, "SAY")
+  -- Send the lookup command with UNSPAWNED_ONLY flag (1)
+  SendChatMessage(".npcbot lookup " .. classId .. " 1", "SAY")
 end
 
 function spawnSystem:cleanup()
