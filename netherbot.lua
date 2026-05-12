@@ -620,6 +620,91 @@ end)
     GameTooltip:Hide()
   end)
 
+-- ============================================================================
+-- RANDOM CLASS SPAWN SYSTEM
+-- ============================================================================
+-- This system allows spawning a random bot of a selected class by:
+-- 1. Sending .npcbot lookup <classid>
+-- 2. Parsing the response to get available IDs
+-- 3. Selecting one at random
+-- 4. Spawning it with .npcbot spawn <random_id>
+
+local spawnSystem = {
+  isWaiting = false,
+  availableIds = {},
+  classId = nil,
+  timeout = nil
+}
+
+-- Event frame to monitor chat messages
+local spawnEventFrame = CreateFrame("Frame")
+spawnEventFrame:SetScript("OnEvent", function(self, event, message, author)
+  if not spawnSystem.isWaiting then return end
+  
+  -- Parse the lookup response
+  -- Expected format: something like "Available bots: 5, 12, 18" or similar
+  local ids = {}
+  for id in message:gmatch("%d+") do
+    table.insert(ids, tonumber(id))
+  end
+  
+  if #ids > 0 then
+    spawnSystem.availableIds = ids
+    -- Pick a random bot and spawn it
+    spawnSystem:spawnRandomBot()
+    spawnSystem:cleanup()
+  end
+end)
+
+function spawnSystem:spawnRandomBot()
+  if #self.availableIds == 0 then
+    print(i18n("No bots available for this class"))
+    return
+  end
+  
+  -- Select a random ID from the available list
+  local randomIndex = math.random(1, #self.availableIds)
+  local selectedId = self.availableIds[randomIndex]
+  
+  -- Spawn the bot
+  SendChatMessage(".npcbot spawn " .. selectedId, "SAY")
+  ChatFrame1:AddMessage("NetherBot: Spawning bot ID " .. selectedId)
+end
+
+function spawnSystem:startLookup(classId)
+  if self.isWaiting then
+    print(i18n("Lookup already in progress"))
+    return
+  end
+  
+  self.isWaiting = true
+  self.availableIds = {}
+  self.classId = classId
+  
+  -- Register event listener
+  spawnEventFrame:RegisterEvent("CHAT_MSG_SAY")
+  
+  -- Set a timeout in case lookup fails (5 seconds)
+  self.timeout = C_Timer.After(5, function()
+    print(i18n("Lookup timeout - no response from server"))
+    self:cleanup()
+  end)
+  
+  -- Send the lookup command
+  SendChatMessage(".npcbot lookup " .. classId, "SAY")
+end
+
+function spawnSystem:cleanup()
+  self.isWaiting = false
+  self.availableIds = {}
+  self.classId = nil
+  spawnEventFrame:UnregisterEvent("CHAT_MSG_SAY")
+  if self.timeout then
+    self.timeout:Cancel()
+    self.timeout = nil
+  end
+end
+
 -- Create the lookup frame
 local lookupFrame = CreateFrame("Frame", "NetherbotLookupFrame", UIParent)
 lookupFrame:SetSize(200, 200)
@@ -681,8 +766,7 @@ for key, value in pairs(classTable) do
 
   -- Handle the button's click event
   button:SetScript("OnClick", function()
-    SendChatMessage(".npcbot lookup " .. value, "SAY")
-    -- You can add your custom functionality here like running a command or doing some other action
+    spawnSystem:startLookup(value)
   end)
 end
 
