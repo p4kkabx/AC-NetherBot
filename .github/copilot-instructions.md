@@ -28,8 +28,8 @@ local i18n = NetherBot.I18n  -- Get translator function
 
 #### Random Class Spawn System
 The addon includes an automatic bot spawning system that:
-1. **Listens** to `.npcbot lookup <classid>` responses via `CHAT_MSG_SAY` events
-2. **Parses** available bot IDs from the server response (extracts all numbers)
+1. **Listens** to `.npcbot lookup <classid> 1` responses via `CHAT_MSG_SAY` events (UNSPAWNED_ONLY flag)
+2. **Parses** available bot IDs from the server response (only unspawned bots)
 3. **Selects** one ID randomly
 4. **Spawns** the bot immediately with `.npcbot spawn <random_id>`
 
@@ -39,6 +39,7 @@ Usage: Click any class button in the Lookup window → Auto-spawns random bot of
 - `spawnSystem` - Main handler with methods: `startLookup()`, `spawnRandomBot()`, `cleanup()`
 - `spawnEventFrame` - Monitors `CHAT_MSG_SAY` events (registered/unregistered dynamically)
 - Timeout: 5 seconds per lookup (prevents hanging if server doesn't respond)
+- UNSPAWNED_ONLY flag ensures only available bots are returned (safer, conflict-free)
 
 #### UI Frames
 - **NetherbotFrame** - Main window (movable, z-order backdrop)

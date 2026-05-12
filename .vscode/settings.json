@@ -1,0 +1,11 @@
+{
+    "Lua.runtime.version": "Lua 5.1",
+    "Lua.workspace.checkThirdParty": false,
+    "Lua.workspace.library": [
+        "/home/joseantonio/development/vscode-wow-api/Annotations/" 
+    ],
+    "Lua.diagnostics.globals": [
+        "uipanel",
+        "SlashCmdList"
+    ]
+}

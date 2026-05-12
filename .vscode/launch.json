@@ -1,0 +1,15 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Depurar AC-NetherBot",
+            "type": "lua-local",
+            "request": "launch",
+            "program": {
+                "lua": "lua-5.1", // Usamos el binario de Fedora
+                "file": "${workspaceFolder}/test/RunTests.lua"
+            },
+            "stopOnEntry": true
+        }
+    ]
+}
